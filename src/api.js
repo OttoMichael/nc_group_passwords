@@ -40,4 +40,10 @@ export const api = {
 	deleteFolder(groupId, folderId) {
 		return axios.delete(base(`/api/v1/groups/${encodeURIComponent(groupId)}/folders/${encodeURIComponent(folderId)}`))
 	},
+	listTransferable(userId) {
+		return axios.get(base(`/api/v1/users/${encodeURIComponent(userId)}/transferable`))
+	},
+	transferPassword(groupId, payload) {
+		return axios.post(base(`/api/v1/groups/${encodeURIComponent(groupId)}/passwords/transfer`), payload)
+	},
 }

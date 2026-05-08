@@ -64,7 +64,8 @@ Lessons Learned (Patterns, Fallen): [tasks/lessons.md](tasks/lessons.md)
 | DB-Schema (v2, BIGINT auto-increment) | ✅ |
 | Admin-UI (Vue 3 + Pinia, Folder-Tree) | ✅ |
 | End-to-End verifiziert (DevTools + DB) | ✅ |
-| OwnershipTransferService (CSE→SSE) | ⏳ Phase 7 |
+| OwnershipTransfer (server-side SSE→Vault) | ✅ Phase 7a |
+| OwnershipTransfer (client-wizard CSE→SSE) | ⏳ Phase 7b |
 | PHPUnit-Tests | ⏳ ausstehend |
 
 ## Lizenz

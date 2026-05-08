@@ -16,5 +16,7 @@ return [
 		['name' => 'groupVault#createFolder', 'url' => '/api/v1/groups/{groupId}/folders', 'verb' => 'POST'],
 		['name' => 'groupVault#renameFolder', 'url' => '/api/v1/groups/{groupId}/folders/{folderId}', 'verb' => 'PATCH'],
 		['name' => 'groupVault#deleteFolder', 'url' => '/api/v1/groups/{groupId}/folders/{folderId}', 'verb' => 'DELETE'],
+		['name' => 'groupVault#listTransferable', 'url' => '/api/v1/users/{userId}/transferable', 'verb' => 'GET'],
+		['name' => 'groupVault#transferPassword', 'url' => '/api/v1/groups/{groupId}/passwords/transfer', 'verb' => 'POST'],
 	],
 ];

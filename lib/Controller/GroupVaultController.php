@@ -10,6 +10,7 @@ use OCA\NCGroupPasswords\Db\GroupAssignmentMapper;
 use OCA\NCGroupPasswords\Db\GroupFolderMapper;
 use OCA\NCGroupPasswords\Db\GroupVaultMapper;
 use OCA\NCGroupPasswords\Service\GroupSyncService;
+use OCA\NCGroupPasswords\Service\OwnershipTransferService;
 use OCA\NCGroupPasswords\Service\ServiceAccountService;
 use OCA\Passwords\Db\Folder;
 use OCA\Passwords\Db\Password;
@@ -28,6 +29,7 @@ class GroupVaultController extends Controller {
 		IRequest $request,
 		private GroupSyncService $groupSync,
 		private ServiceAccountService $serviceAccount,
+		private OwnershipTransferService $ownershipTransfer,
 		private GroupVaultMapper $vaultMapper,
 		private GroupAssignmentMapper $assignmentMapper,
 		private GroupFolderMapper $folderMapper,
@@ -323,6 +325,66 @@ class GroupVaultController extends Controller {
 		}
 
 		return new DataResponse(['ok' => true]);
+	}
+
+	// =========================================================================
+	// Ownership Transfer (Phase 7 — server-side SSE→Vault)
+	// =========================================================================
+
+	public function listTransferable(string $userId): DataResponse {
+		if ($this->getAdminId() === null) {
+			return new DataResponse(['error' => 'unauthorized'], Http::STATUS_UNAUTHORIZED);
+		}
+
+		try {
+			$rows = $this->ownershipTransfer->listMigratable($userId);
+		} catch (\Throwable $e) {
+			$this->logger->error('listTransferable failed', [
+				'app' => Application::APP_ID,
+				'userId' => $userId,
+				'exception' => $e,
+			]);
+			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_INTERNAL_SERVER_ERROR);
+		}
+
+		return new DataResponse($rows);
+	}
+
+	public function transferPassword(
+		string $groupId,
+		string $sourceOwnerUserId,
+		string $sourcePasswordUuid,
+		?string $folderId = null,
+	): DataResponse {
+		$adminId = $this->getAdminId();
+		if ($adminId === null) {
+			return new DataResponse(['error' => 'unauthorized'], Http::STATUS_UNAUTHORIZED);
+		}
+
+		$folderIdInt = ($folderId !== null && $folderId !== '') ? (int)$folderId : null;
+
+		try {
+			$assignment = $this->ownershipTransfer->transferToVault(
+				$sourceOwnerUserId,
+				$sourcePasswordUuid,
+				$groupId,
+				$folderIdInt,
+				$adminId,
+			);
+		} catch (\OCP\AppFramework\Db\DoesNotExistException) {
+			return new DataResponse(['error' => 'source_password_not_found'], Http::STATUS_NOT_FOUND);
+		} catch (\Throwable $e) {
+			$this->logger->error('transferPassword failed', [
+				'app' => Application::APP_ID,
+				'sourceOwner' => $sourceOwnerUserId,
+				'sourceUuid' => $sourcePasswordUuid,
+				'groupId' => $groupId,
+				'exception' => $e,
+			]);
+			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+		}
+
+		return new DataResponse($assignment->jsonSerialize(), Http::STATUS_CREATED);
 	}
 
 	private function getAdminId(): ?string {

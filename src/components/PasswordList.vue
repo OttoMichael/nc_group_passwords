@@ -36,9 +36,14 @@
 					{{ t('nc_group_passwords', 'Delete folder') }}
 				</NcButton>
 			</h4>
-			<NcButton type="primary" @click="dialogOpen = true">
-				{{ t('nc_group_passwords', 'Add password') }}
-			</NcButton>
+			<div class="ncgp-head-actions">
+				<NcButton type="tertiary" @click="migrateOpen = true">
+					{{ t('nc_group_passwords', 'Migrate from user…') }}
+				</NcButton>
+				<NcButton type="primary" @click="dialogOpen = true">
+					{{ t('nc_group_passwords', 'Add password') }}
+				</NcButton>
+			</div>
 		</div>
 
 		<NcEmptyContent v-if="!visiblePasswords.length"
@@ -75,6 +80,11 @@
 			:default-folder-id="activeFolderId"
 			:folders="folders"
 			@close="dialogOpen = false" />
+
+		<PasswordMigrateDialog v-if="migrateOpen"
+			:group-id="groupId"
+			:folders="folders"
+			@close="migrateOpen = false" />
 	</div>
 </template>
 
@@ -84,6 +94,7 @@ import NcButton from '@nextcloud/vue/components/NcButton'
 import NcEmptyContent from '@nextcloud/vue/components/NcEmptyContent'
 import { useVaultStore } from '../store.js'
 import PasswordCreateDialog from './PasswordCreateDialog.vue'
+import PasswordMigrateDialog from './PasswordMigrateDialog.vue'
 
 const props = defineProps({
 	groupId: { type: String, required: true },
@@ -91,6 +102,7 @@ const props = defineProps({
 
 const store = useVaultStore()
 const dialogOpen = ref(false)
+const migrateOpen = ref(false)
 const activeFolderId = ref(null)
 
 onMounted(() => {
@@ -240,6 +252,12 @@ async function onDeleteFolder() {
 	align-items: center;
 	gap: 0.5rem;
 	margin: 0;
+}
+
+.ncgp-head-actions {
+	display: flex;
+	gap: 0.5rem;
+	align-items: center;
 }
 
 .ncgp-passwords-table {

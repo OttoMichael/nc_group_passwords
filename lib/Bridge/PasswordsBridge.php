@@ -195,6 +195,77 @@ class PasswordsBridge {
 	}
 
 	/**
+	 * Liest ein Passwort inkl. aktueller (entschlüsselter) Revision unter der
+	 * Owner-Identität. Wird für Migration in den Vault gebraucht.
+	 *
+	 * Bei CSE-encrypted Passwörtern ist `plaintext` der CSE-Cipher (Server kann
+	 * nicht entschlüsseln) — der Caller muss `isCse` prüfen.
+	 *
+	 * @return array{
+	 *     password: Password,
+	 *     isCse: bool,
+	 *     plaintext: string,
+	 *     username: string,
+	 *     url: string,
+	 *     notes: string,
+	 *     label: string,
+	 *     customFields: string,
+	 *     folder: string
+	 * }
+	 */
+	public function readPasswordAs(string $ownerUserId, string $passwordUuid): array {
+		return $this->runAsUser($ownerUserId, function () use ($passwordUuid) {
+			$password = $this->passwordService->findByUuid($passwordUuid);
+			$revision = $this->passwordRevisionService->findCurrentRevisionByModel($passwordUuid, true);
+			return [
+				'password' => $password,
+				'isCse' => $revision->getCseType() !== EncryptionService::DEFAULT_CSE_ENCRYPTION,
+				'plaintext' => $revision->getPassword(),
+				'username' => $revision->getUsername(),
+				'url' => $revision->getUrl(),
+				'notes' => $revision->getNotes(),
+				'label' => $revision->getLabel(),
+				'customFields' => $revision->getCustomFields(),
+				'folder' => $revision->getFolder(),
+			];
+		});
+	}
+
+	/**
+	 * Listet alle Passwörter eines Users, die SSE-encrypted sind und damit
+	 * server-side migrierbar. Filter wird via aktuelle Revision aufgelöst —
+	 * für sehr viele Passwörter teuer; für MVP akzeptabel.
+	 *
+	 * @return array<int, array{uuid:string, label:string, folder:string}>
+	 */
+	public function listMigratablePasswords(string $ownerUserId): array {
+		return $this->runAsUser($ownerUserId, function () use ($ownerUserId) {
+			$out = [];
+			foreach ($this->passwordService->findByUserId($ownerUserId) as $password) {
+				try {
+					$revision = $this->passwordRevisionService->findCurrentRevisionByModel($password->getUuid(), true);
+				} catch (\Throwable $e) {
+					$this->logger->warning('Skipping password during listMigratable', [
+						'app' => 'nc_group_passwords',
+						'uuid' => $password->getUuid(),
+						'exception' => $e->getMessage(),
+					]);
+					continue;
+				}
+				if ($revision->getCseType() !== EncryptionService::DEFAULT_CSE_ENCRYPTION) {
+					continue; // CSE — nicht server-side migrierbar
+				}
+				$out[] = [
+					'uuid' => $password->getUuid(),
+					'label' => $revision->getLabel(),
+					'folder' => $revision->getFolder(),
+				];
+			}
+			return $out;
+		});
+	}
+
+	/**
 	 * @return Share[]
 	 */
 	public function findSharesBySourcePassword(string $passwordUuid): array {

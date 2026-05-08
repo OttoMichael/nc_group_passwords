@@ -140,5 +140,30 @@ export const useVaultStore = defineStore('vaults', {
 				console.error(e)
 			}
 		},
+
+		async listTransferable(userId) {
+			try {
+				const { data } = await api.listTransferable(userId)
+				return data
+			} catch (e) {
+				showError(t('nc_group_passwords', 'Failed to list passwords for user'))
+				console.error(e)
+				throw e
+			}
+		},
+
+		async transferPassword(groupId, payload) {
+			try {
+				await api.transferPassword(groupId, payload)
+				showSuccess(t('nc_group_passwords', 'Password migrated to vault'))
+				await this.loadPasswords(groupId)
+				await this.loadGroups()
+			} catch (e) {
+				const msg = e?.response?.data?.error || e?.message || 'unknown error'
+				showError(t('nc_group_passwords', 'Migration failed: {error}', { error: msg }))
+				console.error(e)
+				throw e
+			}
+		},
 	},
 })
