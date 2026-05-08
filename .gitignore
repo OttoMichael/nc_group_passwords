@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+vendor/
+
+# Build-Output
+js/
+build/
+
+# Tests
+.phpunit.cache/
+.phpunit.result.cache
+coverage/
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# Logs / Tooling
+*.log
+.phpstan-cache/
+
+# Lock-Files (App, kein Library) — bewusst ignoriert weil App-Distribution
+composer.lock
+package-lock.json
+
+# Temporäre Backups + Smoke-Screenshots (nicht versionieren)
+tasks/backup-*/
+tasks/*.png

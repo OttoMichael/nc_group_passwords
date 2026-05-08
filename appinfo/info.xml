@@ -1,0 +1,51 @@
+<?xml version="1.0"?>
+<info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
+    <id>nc_group_passwords</id>
+    <name>Group Passwords</name>
+    <summary>Gruppen-Sharing für die Nextcloud Passwords App</summary>
+    <description><![CDATA[
+# Group Passwords
+
+Erweiterung der offiziellen [Passwords](https://apps.nextcloud.com/apps/passwords) App um **gruppenbasiertes Sharing**.
+
+Passwörter können einer Nextcloud-Gruppe zugewiesen werden. Alle Mitglieder der Gruppe sehen das Passwort automatisch in ihrer normalen Passwords-App-UI – ohne zweite Oberfläche.
+
+## Funktionsweise
+
+- Pro Gruppe wird ein dedizierter, login-loser Service-Account als Vault angelegt.
+- Gruppen-Mitglieder erhalten editierbare Shares auf alle Passwörter dieses Vaults.
+- Tritt jemand der Gruppe bei, werden alle relevanten Shares automatisch fan-out – via NC-typed-events, ohne Cron.
+- Verlässt jemand die Gruppe, werden seine Shares revoked.
+
+## Voraussetzungen
+
+- Nextcloud ≥ 30
+- Passwords-App installiert und aktiviert
+- Server-Side-Encryption (SSE) für Gruppen-Vaults; CSE-Quellpasswörter werden über einen Migrations-Wizard re-encrypted.
+
+## Verwaltung
+
+Ausschließlich über den **Admin-Bereich** (Verwaltungseinstellungen → Group Passwords). Endnutzer sehen ihre Gruppen-Passwörter nahtlos im normalen Passwords-Tree.
+    ]]></description>
+    <version>0.1.0</version>
+    <licence>agpl</licence>
+    <author mail="ottom01982@gmail.com">Michael Otto</author>
+    <namespace>NCGroupPasswords</namespace>
+    <category>security</category>
+    <category>organization</category>
+
+    <bugs>https://github.com/cdl-medien/nc_group_passwords/issues</bugs>
+
+    <dependencies>
+        <nextcloud min-version="30" max-version="33"/>
+        <php min-version="8.1"/>
+    </dependencies>
+
+    <settings>
+        <admin>OCA\NCGroupPasswords\Settings\AdminSettings</admin>
+        <admin-section>OCA\NCGroupPasswords\Settings\AdminSection</admin-section>
+    </settings>
+
+    <release version="0.1.0" date="2026-05-06"/>
+</info>
